@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Story {
+  id         String   @id @default(uuid())
+  title      String
+  rawText    String
+  createdAt  DateTime @default(now())
+
+  cards      StoryCard[]
+  response   Response? @relation("story-response")
+}
+
+model StoryCard {
+  id        String   @id @default(uuid())
+  storyId   String
+  order     Int
+  content   String
+
+  story     Story    @relation(fields: [storyId], references: [id])
+  choices   Choice[]
+
+  @@index([storyId, order])
+}
+
+model Choice {
+  id        String   @id @default(uuid())
+  cardId    String
+  text      String
+
+  card      StoryCard @relation(fields: [cardId], references: [id])
+}
+
+model Response {
+  id         String   @id @default(uuid())
+  storyId    String   @unique
+  sessionId  String   
+  createdAt  DateTime @default(now())
+
+  story      Story    @relation("story-response",fields: [storyId], references: [id])
+  answers    Answer[]
+
+  @@index([storyId])
+  @@index([sessionId])
+}
+
+model Answer {
+  id         String   @id @default(uuid())
+  responseId String
+  cardId     String
+  choiceId   String
+
+  response   Response @relation(fields: [responseId], references: [id])
+
+  @@unique([responseId, cardId])
+}
