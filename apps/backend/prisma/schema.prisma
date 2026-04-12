@@ -12,10 +12,14 @@ datasource db {
   provider = "postgresql"
 }
 
+enum CardInteractionType {
+  CHOICE
+}
+
 model Story {
   id         String   @id @default(uuid())
   title      String
-  rawText    String
+  rawText    String?
   createdAt  DateTime @default(now())
 
   cards      StoryCard[]
@@ -23,13 +27,14 @@ model Story {
 }
 
 model StoryCard {
-  id        String   @id @default(uuid())
-  storyId   String
-  order     Int
-  content   String
+  id                String              @id @default(uuid())
+  storyId           String
+  order             Int
+  content           String
+  interactionType   CardInteractionType @default(CHOICE)
 
-  story     Story    @relation(fields: [storyId], references: [id])
-  choices   Choice[]
+  story             Story    @relation(fields: [storyId], references: [id])
+  choices           Choice[]
 
   @@index([storyId, order])
 }
